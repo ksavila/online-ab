@@ -2,6 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import FrequencyVisualizer from './FrequencyVisualizer';
 import './App.css';
 
+/* global __BUILD_TIME__, __AUDIO_UPDATED__, __AUDIO_VERSION__ */
+// Stamped in at build time by vite.config.js
+const formatStamp = (iso, options) => new Date(iso).toLocaleString(undefined, options);
+const AUDIO_UPDATED_LABEL = formatStamp(__AUDIO_UPDATED__, { dateStyle: 'medium' });
+const PUBLISHED_LABEL = formatStamp(__BUILD_TIME__, { dateStyle: 'medium', timeStyle: 'short' });
+
 // Loading indicator component
 const LoadingIndicator = () => {
   return (
@@ -255,8 +261,8 @@ function App() {
 
     try {
       const [responseA, responseB] = await Promise.all([
-        fetch('./assets/audioA.mp3'),
-        fetch('./assets/audioB.mp3')
+        fetch(`./assets/audioA.mp3?v=${__AUDIO_VERSION__}`),
+        fetch(`./assets/audioB.mp3?v=${__AUDIO_VERSION__}`)
       ]);
 
       const [arrayBufferA, arrayBufferB] = await Promise.all([
@@ -488,6 +494,9 @@ function App() {
               gainNodeB={gainNodeRefB.current}
             />
           </div>
+          <p className="mt-8 mb-4 text-xs text-gray-400 text-center">
+            Audio updated {AUDIO_UPDATED_LABEL} · Published {PUBLISHED_LABEL}
+          </p>
         </>
       )}
     </div>
